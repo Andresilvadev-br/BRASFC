@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { POSITION_INFO, type Position } from '#lib/domain/positions.ts';
+	import { BASE_POSITION, BASE_POSITION_LABELS, POSITION_INFO, type Position } from '#lib/domain/positions.ts';
 	import { formatMoney } from '#lib/domain/market.ts';
 	import Crest from '../Crest.svelte';
 
@@ -49,11 +49,11 @@
 	<div class="stripe"></div>
 	<header>
 		<span class="ovr" title="Nível atual{overall === null ? ' (estimado pelos olheiros)' : ''}">{shownOverall}</span>
-		<span class="pos">{position}</span>
+		<span class="pos">{BASE_POSITION[position]}</span>
 		{#if clubId}<span class="crest"><Crest {clubId} size={22} /></span>{/if}
 	</header>
 	<h3 title={name}>{name}</h3>
-	<p class="meta">{POSITION_INFO[position]?.label ?? position} · {age === null ? 'Idade pendente' : `${age} anos`}</p>
+	<p class="meta">{BASE_POSITION_LABELS[BASE_POSITION[position]]} · {age === null ? 'Idade pendente' : `${age} anos`}</p>
 	<dl>
 		{#if value !== null}<div><dt>Valor</dt><dd>{value ? formatMoney(value) : '—'}</dd></div>{/if}
 		{#if pot}<div><dt>Potencial</dt><dd>{pot}</dd></div>{/if}

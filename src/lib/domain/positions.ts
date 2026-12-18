@@ -1,6 +1,25 @@
 export const POSITIONS = ['GOL', 'LD', 'ZAG', 'LE', 'VOL', 'MC', 'MEI', 'PD', 'PE', 'ATA'] as const;
 export type Position = (typeof POSITIONS)[number];
 
+export const BASE_POSITIONS = ['G', 'L', 'Z', 'M', 'A'] as const;
+export type BasePosition = (typeof BASE_POSITIONS)[number];
+
+export const BASE_POSITION_LABELS: Record<BasePosition, string> = {
+	G: 'Goleiro',
+	L: 'Lateral',
+	Z: 'Zagueiro',
+	M: 'Meia',
+	A: 'Atacante'
+};
+
+export const BASE_POSITION: Record<Position, BasePosition> = {
+	GOL: 'G', LD: 'L', LE: 'L', ZAG: 'Z', VOL: 'M', MC: 'M', MEI: 'M', PD: 'A', PE: 'A', ATA: 'A'
+};
+
+export function secondaryBasePositions(position: Position, secondary: readonly Position[]): BasePosition[] {
+	return [...new Set(secondary.map((item) => BASE_POSITION[item]))].filter((item) => item !== BASE_POSITION[position]);
+}
+
 export type Sector = 'goleiro' | 'defesa' | 'meio' | 'ataque';
 
 export const POSITION_INFO: Record<Position, { label: string; sector: Sector }> = {

@@ -53,6 +53,16 @@ describe('busca do mercado', () => {
 		expect(combined).toEqual([...combined].sort((a, b) => b - a));
 	});
 
+	it('agrupa as posições do mercado e aceita os filtros táticos existentes', () => {
+		const byPosition = (position: string) => queryMarket(index, readMarketFilters(new URLSearchParams({ club: 'bahia', position })));
+		const midfield = byPosition('M');
+		const subgroups = ['VOL', 'MC', 'MEI'].map(byPosition);
+		expect(subgroups.filter((group) => group.total > 0).length).toBeGreaterThan(1);
+		expect(midfield.total).toBe(subgroups.reduce((total, group) => total + group.total, 0));
+		expect(midfield.rows.map((p) => p.id).sort()).toEqual(subgroups.flatMap((group) => group.rows.map((p) => p.id)).sort());
+		expect(byPosition('LD').rows.every((p) => p.position === 'LD')).toBe(true);
+	});
+
 	it('preserva incerteza e acha atletas livres ou observados em outra divisão', () => {
 		const target = rosterOf(ctx, 'palmeiras')[0];
 		const orig = marketProfile(index, target.id)!;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { BASE_POSITION, BASE_POSITION_LABELS, secondaryBasePositions } from '#lib/domain/positions.ts';
 	import { formatExactMoney } from '#lib/domain/market.ts';
 	import { ratingText, type Rating, type MarketProfile } from '#lib/domain/market-search.ts';
 	import { ATTRIBUTE_LABELS, ALL_ATTRIBUTES } from '#lib/engine/attributes.ts';
@@ -20,7 +21,7 @@
 			<div class="player"><Crest clubId={p.club} size={28} /><strong>{p.name}</strong><small>{p.clubName}</small></div>
 		{/each}
 		{#each [
-			{ label: 'Posição', values: players.map((p) => [p.position, ...p.secondary].join(' / ')) },
+			{ label: 'Posição', values: players.map((p) => [BASE_POSITION[p.position], ...secondaryBasePositions(p.position, p.secondary)].map((position) => BASE_POSITION_LABELS[position]).join(' / ')) },
 			{ label: 'Idade', values: players.map((p) => numeric(p.age)) },
 			{ label: 'Valor', values: players.map((p) => numeric(p.value, true)) },
 			{ label: 'Salário por mês', values: players.map((p) => numeric(p.wage, true)) }

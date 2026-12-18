@@ -5,7 +5,7 @@
 	import { ATTRIBUTE_LABELS, GOALKEEPING, MENTAL, PHYSICAL, TECHNICAL, type AttributeKey } from '#lib/engine/attributes.ts';
 	import { getClub } from '#lib/domain/clubs.ts';
 	import { formatMoney, ROLE_LABELS, wageDemand, type ContractRole, type RosterPlayer } from '#lib/domain/market.ts';
-	import { POSITION_INFO, SECTOR_LABELS, type Sector } from '#lib/domain/positions.ts';
+	import { BASE_POSITION, BASE_POSITION_LABELS, SECTOR_LABELS, type Sector } from '#lib/domain/positions.ts';
 	import { formatSquadAge, MORALE_LABELS, sectorOf, visibleSquadAge } from '#lib/domain/squad.ts';
 	import { FORMATIONS } from '#lib/domain/tactics.ts';
 	import { reveal } from '#lib/motion/actions.ts';
@@ -134,7 +134,7 @@
 					<div class="blist">
 						{#each group.rows as p (p.id)}
 							<button class="brow" onclick={() => open(p.id)} data-umx-press>
-								<span class="ps">{p.position}</span><span class="nm" title={p.name}>{p.name}{visibleSquadAge(p) !== null ? ` · ${visibleSquadAge(p)} anos` : ''}</span>
+								<span class="ps">{BASE_POSITION[p.position]}</span><span class="nm" title={p.name}>{p.name}{visibleSquadAge(p) !== null ? ` · ${visibleSquadAge(p)} anos` : ''}</span>
 								<i class="cond mini" style="--c:{fit.get(p.id) ?? 95}%" class:low={(fit.get(p.id) ?? 95) < 75} title="Condição {fit.get(p.id) ?? 95}%"></i>
 								<b>{p.overall}</b>
 								{#if p.contract && p.contract.until <= c.season}<span class="warn" title="Contrato termina nesta temporada">●</span>{/if}
@@ -173,7 +173,7 @@
 			<tbody>
 				{#each list as p (p.id)}
 					<tr onclick={() => open(p.id)} class:starter={v.tactic.lineup.includes(p.id)}>
-						<td class="num">{p.number}</td><td><strong>{p.name}</strong></td><td>{p.position}</td><td><span class="sit {status(p.id) === 'Titular' ? 'st' : status(p.id) === 'Banco' ? 'bn' : 'out'}">{status(p.id)}</span></td><td class="num">{visibleSquadAge(p) ?? '—'}</td><td class="num"><b>{p.overall}</b></td>
+						<td class="num">{p.number}</td><td><strong>{p.name}</strong></td><td>{BASE_POSITION[p.position]}</td><td><span class="sit {status(p.id) === 'Titular' ? 'st' : status(p.id) === 'Banco' ? 'bn' : 'out'}">{status(p.id)}</span></td><td class="num">{visibleSquadAge(p) ?? '—'}</td><td class="num"><b>{p.overall}</b></td>
 						<td><i class="bar" style="--c:{fit.get(p.id) ?? 95}%" class:low={(fit.get(p.id) ?? 95) < 75}></i></td>
 						<td>{MORALE_LABELS[p.morale]}</td>
 						{#if coach}<td class="num">{p.contract ? formatMoney(p.contract.wage) : '—'}</td><td class:warn={!!p.contract && p.contract.until <= c.season}>{p.contract?.until ?? '—'}</td><td class="r num">{formatMoney(p.value)}</td>{/if}
@@ -184,7 +184,7 @@
 	</div>
 {/if}
 
-<Sheet bind:open={sheet} title={sel?.name ?? ''} subtitle={sel ? `#${sel.number} · ${POSITION_INFO[sel.position].label} · ${formatSquadAge(visibleSquadAge(sel))}${sel.archetype ? ` · ${sel.archetype}` : ''}` : ''} width={520}>
+<Sheet bind:open={sheet} title={sel?.name ?? ''} subtitle={sel ? `#${sel.number} · ${BASE_POSITION_LABELS[BASE_POSITION[sel.position]]} · ${formatSquadAge(visibleSquadAge(sel))}${sel.archetype ? ` · ${sel.archetype}` : ''}` : ''} width={520}>
 	{#if sel}
 		<div class="top">
 			<Pixel variant="full" appearance={sel.appearance} kit={playerKit(c.clubId, sel.position)} size={120} />

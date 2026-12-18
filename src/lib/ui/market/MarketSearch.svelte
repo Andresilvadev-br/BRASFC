@@ -4,7 +4,7 @@
 	import { DIVISION_LABELS } from '#lib/domain/league.ts';
 	import { formatExactMoney } from '#lib/domain/market.ts';
 	import { MARKET_SORTS, MARKET_STATUS, ratingText, type MarketAthlete, type MarketCompetition, type MarketFilters, type MarketProfile, type MarketResults } from '#lib/domain/market-search.ts';
-	import { POSITIONS } from '#lib/domain/positions.ts';
+	import { BASE_POSITION, BASE_POSITION_LABELS, BASE_POSITIONS, isPosition, secondaryBasePositions } from '#lib/domain/positions.ts';
 	import { ALL_ATTRIBUTES, ATTRIBUTE_LABELS } from '#lib/engine/attributes.ts';
 	import { enter } from '#lib/motion/actions.ts';
 	import Button from '../Button.svelte';
@@ -62,7 +62,11 @@
 	onMount(() => {
 		try {
 			const stored = sessionStorage.getItem(storageKey);
-			if (stored) f = JSON.parse(stored);
+			if (stored) {
+				f = JSON.parse(stored);
+				if (isPosition(f.position)) f.position = BASE_POSITION[f.position];
+				if (isPosition(f.secondary)) f.secondary = BASE_POSITION[f.secondary];
+			}
 		} catch { /* a pesquisa funciona sem armazenamento local */ }
 		const media = matchMedia('(max-width: 1000px)');
 		const resize = () => mobile = media.matches;
@@ -205,7 +209,7 @@
 </script>
 
 {#snippet position(value: 'position' | 'secondary', label: string)}
-	<label>{label}<select bind:value={f[value]}><option value={undefined}>Todas</option>{#each POSITIONS as item (item)}<option value={item}>{item}</option>{/each}</select></label>
+	<label>{label}<select bind:value={f[value]}><option value={undefined}>Todas</option>{#each BASE_POSITIONS as item (item)}<option value={item}>{BASE_POSITION_LABELS[item]}</option>{/each}</select></label>
 {/snippet}
 
 {#snippet range(label: string, low: RangeKey, high: RangeKey, max?: number)}
@@ -301,7 +305,7 @@
 						<span class="emblem"><Crest clubId={athlete.club} size={36} /></span>
 						<span class="identity">
 							<strong>{athlete.name}</strong>
-							<span>{athlete.clubName} · {athlete.position}{athlete.secondary.length ? `/${athlete.secondary.join('/')}` : ''}{athlete.age === null ? ' · Idade pendente' : ` · ${athlete.age} anos`}{athlete.nationality ? ` · ${athlete.nationality}` : ''}</span>
+							<span>{athlete.clubName} · {[BASE_POSITION[athlete.position], ...secondaryBasePositions(athlete.position, athlete.secondary)].join(' / ')}{athlete.age === null ? ' · Idade pendente' : ` · ${athlete.age} anos`}{athlete.nationality ? ` · ${athlete.nationality}` : ''}</span>
 							<small>{athlete.listed ? 'À venda' : MARKET_STATUS[athlete.status]}{athlete.observed ? ' · Observado' : ''}{athlete.report ? ' · Relatório' : ''}</small>
 						</span>
 						<span class="numbers"><b>{ratingText(athlete.overall)}</b><small>{athlete.overall.min === athlete.overall.max ? 'Overall' : 'Overall est.'}</small>
