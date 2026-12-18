@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { BASE_POSITION, BASE_POSITION_LABELS } from '#lib/domain/positions.ts';
 	import { formatExactMoney, ROLE_LABELS, type ContractRole } from '#lib/domain/market.ts';
 	import type { NegotiationLog } from '#lib/domain/management.ts';
 	import type { MarketProfile } from '#lib/domain/market-search.ts';
@@ -58,7 +59,7 @@
 	}
 </script>
 
-<Sheet bind:open title={player.name} subtitle={`${player.clubName} · ${player.position} · ${player.age === null ? 'idade pendente' : `${player.age} anos`} · ${kind === 'compra' ? 'Compra' : kind === 'emprestimo' ? 'Empréstimo' : 'Contrato de atleta livre'}`}>
+<Sheet bind:open title={player.name} subtitle={`${player.clubName} · ${BASE_POSITION_LABELS[BASE_POSITION[player.position]]} · ${player.age === null ? 'idade pendente' : `${player.age} anos`} · ${kind === 'compra' ? 'Compra' : kind === 'emprestimo' ? 'Empréstimo' : 'Contrato de atleta livre'}`}>
 	<form id="market-offer" onsubmit={submit}>
 		{#if blocked}
 			<p role="status">A situação do atleta ou da janela mudou. Confira a ficha antes de negociar.</p>

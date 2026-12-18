@@ -1,6 +1,6 @@
 import type { AttributeKey } from '#lib/engine/attributes.ts';
 import type { Appearance } from './appearance.ts';
-import type { Position } from './positions.ts';
+import type { BasePosition, Position } from './positions.ts';
 import type { DivisionId } from './league.ts';
 
 export type MarketCompetition = DivisionId | 'copa-do-brasil';
@@ -17,8 +17,8 @@ export const MARKET_STATUS: Record<MarketStatus, string> = {
 export interface MarketFilters {
 	world?: boolean;
 	q?: string;
-	position?: Position;
-	secondary?: Position;
+	position?: BasePosition | Position;
+	secondary?: BasePosition | Position;
 	club?: string;
 	division?: MarketCompetition;
 	nationality?: string;

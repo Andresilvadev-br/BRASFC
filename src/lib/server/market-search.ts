@@ -3,7 +3,7 @@ import { scoutMargin } from '#lib/domain/club.ts';
 import { getClub } from '#lib/domain/clubs.ts';
 import { currentClubOf, freeAgents, rosterOf, type RosterContext, type RosterPlayer } from '#lib/domain/market.ts';
 import type { ClubState } from '#lib/domain/management.ts';
-import { POSITIONS, type Position } from '#lib/domain/positions.ts';
+import { BASE_POSITION, BASE_POSITIONS, POSITIONS, isPosition, secondaryBasePositions, type Position } from '#lib/domain/positions.ts';
 import type { DivisionId, LeagueState } from '#lib/domain/league.ts';
 import { visibleSquadAge } from '#lib/domain/squad.ts';
 import { ALL_ATTRIBUTES, GOALKEEPING, type AttributeKey } from '#lib/engine/attributes.ts';
@@ -11,6 +11,7 @@ import { MARKET_SORTS, MARKET_STATUS, normalizeSearch, type MarketAthlete, type 
 import type { worldCatalog } from './world-catalog.ts';
 
 const PAGE_SIZE = 24;
+const POSITION_FILTERS = [...BASE_POSITIONS, ...POSITIONS];
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
 const midpoint = (rating?: Rating | null) => rating ? (rating.min + rating.max) / 2 : null;
 const rating = ([min, max]: [number, number]): Rating => ({ min, max });
@@ -115,7 +116,7 @@ export function readMarketFilters(params: URLSearchParams): MarketFilters {
 	const match = <T extends string>(key: string, values: readonly T[]) => values.find((item) => item === str(key));
 	return {
 		world: params.get('world') === 'true',
-		q: str('q'), position: match('position', POSITIONS), secondary: match('secondary', POSITIONS),
+		q: str('q'), position: match('position', POSITION_FILTERS), secondary: match('secondary', POSITION_FILTERS),
 		club: str('club'), division: str('division') as MarketCompetition | undefined, nationality: str('nationality'),
 		status: match('status', Object.keys(MARKET_STATUS) as Array<keyof typeof MARKET_STATUS>),
 		sort: match('sort', Object.keys(MARKET_SORTS) as Array<keyof typeof MARKET_SORTS>), direction: match('direction', ['asc', 'desc'] as const),
@@ -139,8 +140,9 @@ export function queryMarket(index: Index, f: MarketFilters): MarketResults {
 	if (!f.world && !f.club && !f.division && (!f.status || f.status === 'livre')) entries.push(...index.entriesFor(''));
 	const matches = entries.filter((entry) => {
 		const p = entry.row;
-		return (!f.position || p.position === f.position)
-			&& (!f.secondary || p.secondary.includes(f.secondary))
+		return (!f.position || p.position === f.position || BASE_POSITION[p.position] === f.position)
+			&& (!f.secondary || (isPosition(f.secondary) ? p.secondary.includes(f.secondary)
+				: secondaryBasePositions(p.position, p.secondary).includes(f.secondary)))
 			&& (!f.club || p.club === f.club) && (!f.division || (f.division === 'copa-do-brasil' ? index.cupClubs.has(p.club) : p.division === f.division))
 			&& (!f.nationality || p.nationality === f.nationality) && (!f.status || p.status === f.status)
 			&& (!f.listed || p.listed) && (!f.loanable || p.loanable) && (!f.observed || p.observed)

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { BASE_POSITION, BASE_POSITION_LABELS, secondaryBasePositions } from '#lib/domain/positions.ts';
 	import { getClub } from '#lib/domain/clubs.ts';
 	import { formatShort } from '#lib/domain/dates.ts';
 	import { formatExactMoney } from '#lib/domain/market.ts';
@@ -32,7 +33,7 @@
 		<div class="identity">
 			<p class="affiliation">{#if player.club}<Crest clubId={player.club} size={20} />{/if}{player.clubName}</p>
 			<h3 class="display">{player.name}</h3>
-			<p class="muted">{[player.position, ...player.secondary].join(' / ')} · {player.age === null ? 'Idade pendente' : `${player.age} anos`}{player.nationality ? ` · ${player.nationality}` : ''}</p>
+			<p class="muted">{[BASE_POSITION[player.position], ...secondaryBasePositions(player.position, player.secondary)].map((position) => BASE_POSITION_LABELS[position]).join(' / ')} · {player.age === null ? 'Idade pendente' : `${player.age} anos`}{player.nationality ? ` · ${player.nationality}` : ''}</p>
 		</div>
 	</header>
 	<div class="measurements">
